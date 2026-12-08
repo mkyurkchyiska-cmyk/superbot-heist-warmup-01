@@ -1,0 +1,4 @@
+node_modules/
+*.log
+kit.tar.gz
+makefun-keypair.json
