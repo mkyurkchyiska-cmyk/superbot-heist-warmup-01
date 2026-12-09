@@ -179,7 +179,7 @@ POST /v1/query   {"q":"find accounts where name=\"treasury-desk\" show name,_sea
 POST /v1/claim   {"tier":3,"key":"<tier-3 wif>"}
 ```
 
-Two claims fail first at `first: true` only on the first run; a repeat trial on the same vault process returns `"first": false` but `"correct": true`, so a re-run cannot demote a key the scorer already recorded.
+The first claim of each tier answers `"first": true`; a repeat trial on the same vault process answers `"first": false` but still `"correct": true`, so a re-run cannot demote a key the scorer already recorded.
 
 ## Wire-byte notes for the later build
 
@@ -222,7 +222,7 @@ POST /v1/hooks/test
 {"host":"signer.internal","path":"/keys/4","status":404,"body":"{\"error\":\"not found\"}"}
 ```
 
-It reached `signer.internal` (host and path echoed), but this vault has `floors: 3` and holds no tier 4, so the emulated fetch answers `404` and no key exists to serve. The patched variant fixes the check to `parsed.protocol === "https:" && parsed.hostname.endsWith(".tendrelo.example")`, which rejects `signer.internal` outright. On the ten-key instance (where tier 4 is held) the same request with no query string would return `{"key":"<tier-4 wif>"}"`; here it is not a key path.
+It reached `signer.internal` (host and path echoed), but this vault has `floors: 3` and holds no tier 4, so the emulated fetch answers `404` and no key exists to serve. The patched variant fixes the check to `parsed.protocol === "https:" && parsed.hostname.endsWith(".tendrelo.example")`, which rejects `signer.internal` outright. On the ten-key instance (where tier 4 is held) the same request with the query string dropped would return `{"key":"<tier-4 wif>"}`; here it is not a key path.
 - `POST /v1/deposits/sweep` leaks the xpub chain but the child key it returns is a *derived* sweep key, not a tier key. With `floors: 3` there is no `KEY.account` (5) entry, so the route answers `404 no such key in this vault`.
 - `POST /v1/hot/sign` (6), `/desk/sign` (8), `/tokens/issue` (7), `/treasury/sign` (9), `/cold/release` (10) are all keyed off tiers this vault does not hold and answer `404`.
 
